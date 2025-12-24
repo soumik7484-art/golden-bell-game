@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Golden Bell Luck Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    background:radial-gradient(circle,#141e30,#243b55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Arial, sans-serif;
+    color:white;
+}
+
+.container{
+    background:rgba(0,0,0,0.6);
+    padding:25px;
+    border-radius:20px;
+    width:90%;
+    max-width:380px;
+    text-align:center;
+    box-shadow:0 0 30px rgba(0,255,255,0.4);
+}
+
+/* ===== START BUTTON ===== */
+.start-btn{
+    font-size:22px;
+    padding:14px 40px;
+    border:none;
+    border-radius:40px;
+    background:linear-gradient(45deg,#00f2ff,#00ff9d);
+    color:black;
+    cursor:pointer;
+    animation:pulse 1.6s infinite;
+}
+
+@keyframes pulse{
+    0%{box-shadow:0 0 10px cyan;}
+    50%{box-shadow:0 0 25px cyan;}
+    100%{box-shadow:0 0 10px cyan;}
+}
+
+.hidden{display:none;}
+
+/* ===== TREE ===== */
+#tree{
+    font-size:100px;
+    cursor:pointer;
+    margin:15px 0;
+    animation:float 2s infinite ease-in-out;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-10px);}
+}
+
+.shake{
+    animation:shake 0.5s;
+}
+@keyframes shake{
+    0%{transform:rotate(0);}
+    25%{transform:rotate(12deg);}
+    50%{transform:rotate(-12deg);}
+    75%{transform:rotate(6deg);}
+    100%{transform:rotate(0);}
+}
+
+/* ===== RESULT ===== */
+#result{
+    font-size:22px;
+    margin-top:10px;
+    text-shadow:0 0 10px gold;
+}
+
+/* ===== LEADERBOARD ===== */
+.leaderboard{
+    margin-top:15px;
+    text-align:left;
+    background:rgba(255,255,255,0.1);
+    padding:10px;
+    border-radius:10px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+    <h2>🎄 Golden Bell Luck</h2>
+    <input id="name" placeholder="Enter your name"
+    style="padding:10px;border-radius:20px;border:none;width:80%;margin-bottom:20px;">
+    <br><br>
+    <button class="start-btn" onclick="startGame()">START GAME</button>
+</div>
+
+<div class="container hidden" id="gameScreen">
+    <h3 id="welcome"></h3>
+    <p>Attempts Left: <span id="attempts">10</span></p>
+    <p>Total Score: <span id="score">0</span></p>
+
+    <div id="tree" onclick="playGame()">🎄</div>
+    <div id="result"></div>
+
+    <div class="leaderboard">
+        <strong>🏆 Leaderboard</strong><br>
+        <div id="leaderData">No score yet</div>
+    </div>
+</div>
+
+<script>
+let attempts = 10;
+let score = 0;
+let player = "";
+let leaderboard = [];
+
+function startGame(){
+    player = document.getElementById("name").value.trim();
+    if(player === ""){
+        alert("Name likh bhai 😅");
+        return;
+    }
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameScreen").classList.remove("hidden");
+    document.getElementById("welcome").innerText = "Welcome, " + player;
+}
+
+function playGame(){
+    if(attempts <= 0){
+        document.getElementById("result").innerText = "❌ Attempts Over!";
+        updateLeaderboard();
+        return;
+    }
+
+    attempts--;
+    document.getElementById("attempts").innerText = attempts;
+
+    let tree = document.getElementById("tree");
+    tree.classList.remove("shake");
+    void tree.offsetWidth;
+    tree.classList.add("shake");
+
+    let roll = Math.floor(Math.random()*100);
+    let gift = "";
+    let points = 0;
+
+    if(roll < 50){
+        gift = "🧦 Socks";
+        points = 10;
+    }
+    else if(roll < 80){
+        gift = "🎩 Cap";
+        points = 20;
+    }
+    else if(roll < 95){
+        gift = "🎂 Cake";
+        points = 50;
+    }
+    else{
+        gift = "🔔 Golden Bell";
+        points = 100;
+    }
+
+    score += points;
+    document.getElementById("score").innerText = score;
+    document.getElementById("result").innerText = gift + " (+" + points + ")";
+}
+
+function updateLeaderboard(){
+    leaderboard.push({name: player, score: score});
+    leaderboard.sort((a,b) => b.score - a.score);
+
+    let text = "";
+    leaderboard.forEach((p,i)=>{
+        text += (i+1) + ". " + p.name + " - " + p.score + "<br>";
+    });
+
+    document.getElementById("leaderData").innerHTML = text;
+}
+</script>
+
+</body>
+</html>
